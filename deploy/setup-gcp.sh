@@ -5,8 +5,8 @@
 # What it does, in order:
 #   1. installs Docker and gVisor (runsc) if missing
 #   2. clones the repo to /opt/burnbox, or updates it if it is already there
-#   3. writes /opt/burnbox/.env once, with an empty model key line (never overwrites an existing .env)
-#   4. stops until the key is on that line; run the script again after adding it
+#   3. writes /opt/burnbox/.env once, with empty model lines (never overwrites an existing .env)
+#   4. stops until the model lines are filled; run the script again after filling them
 #   5. builds the box images and starts the stack, opens the firewall for SSH and the web app
 #   6. installs a timer that pulls main every 5 minutes and redeploys when it changes (deploy/update.sh)
 #
@@ -56,10 +56,10 @@ else
   cat > .env <<ENV
 # Burn Box host config. Lives only on this host. Never commit it. Never paste the key into a chat.
 COMPOSE_PROJECT_NAME=$PROJECT
-# The model: any OpenAI-compatible endpoint. Put the API key on the MODEL_API_KEY line by hand (nano .env).
+# The model: any OpenAI-compatible endpoint. Fill all three lines by hand (sudo nano .env).
 MODEL_API_KEY=
-MODEL_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-MODEL_NAME=gemini-3.5-flash-lite
+MODEL_BASE_URL=
+MODEL_NAME=
 STUB_LLM=0
 LLM_TIMEOUT_MS=120000
 SANDBOX_RUNTIME=$RT
@@ -73,10 +73,12 @@ ENV
 fi
 
 # 4. The key -----------------------------------------------------------------------------------
-if ! grep -Eq '^MODEL_API_KEY=.+' .env; then
-  echo "STOP: MODEL_API_KEY is empty in $DIR/.env. Put the key there (sudo nano $DIR/.env), then run this script again." >&2
-  exit 3
-fi
+for v in MODEL_API_KEY MODEL_BASE_URL MODEL_NAME; do
+  if ! grep -Eq "^$v=.+" .env; then
+    echo "STOP: $v is empty in $DIR/.env. Fill MODEL_API_KEY, MODEL_BASE_URL and MODEL_NAME (sudo nano $DIR/.env), then run this script again." >&2
+    exit 3
+  fi
+done
 if grep -Eq '^STUB_LLM=1' .env; then echo "STOP: STUB_LLM=1 in .env. Set STUB_LLM=0." >&2; exit 3; fi
 
 # 5. Build and start ---------------------------------------------------------------------------
