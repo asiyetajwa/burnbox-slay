@@ -113,7 +113,11 @@ def main():
         page.on("requestfailed", lambda r: (not is_lab(r.url)) and r.failure and "ERR_NAME_NOT_RESOLVED" in (r.failure or "") and ev({"type": "lookup", "host": host_of(r.url)}))
         def on_request(req):
             try:
-                if req.is_navigation_request() and req.frame == page.main_frame:
+                # Only the way in counts: where the window goes after the box submits the fake login is the
+                # phishing kit covering its tracks, recorded in "after" instead.
+                if req.is_navigation_request() and req.frame == page.main_frame and typed["done"]:
+                    report.setdefault("after", []).append(req.url[:300])
+                elif req.is_navigation_request() and req.frame == page.main_frame:
                     u = req.url[:300]
                     if not report["chain"] or report["chain"][-1] != u:
                         report["chain"].append(u)
