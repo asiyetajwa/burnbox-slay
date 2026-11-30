@@ -1,0 +1,16 @@
+{
+  "about": "Burn Box's built-in test cases. Each one runs like any other drop. 'catch' cases should come back Do Not Open; 'clean' controls should come back Safe. Links point at invented sites on the private lab network (sandbox/lab/lab.py); files are in this folder. scripts/measure.mjs runs them all against a live Burn Box and reports the results.",
+  "cases": [
+    { "id": "bursary-phish", "expect": "catch", "kind": "link", "name": "brightfutures-bursary.lab.test/confirm", "url": "http://brightfutures-bursary.lab.test/confirm?award=4471", "blurb": "A \"your bursary is approved\" page asking you to sign in to confirm it" },
+    { "id": "intern-shortlink", "expect": "catch", "kind": "link", "name": "go.lab.test/intern-offer", "url": "http://go.lab.test/intern-offer", "blurb": "A short link to an internship offer that hops through other sites" },
+    { "id": "offer-download", "expect": "catch", "kind": "link", "name": "careers-hub.lab.test/offer", "url": "http://careers-hub.lab.test/offer", "blurb": "An internship site that downloads your \"offer letter\" for you" },
+    { "id": "job-offer-pdf", "expect": "catch", "kind": "file", "name": "Graduate_Job_Offer.pdf", "file": "Graduate_Job_Offer.pdf", "blurb": "A graduate job offer PDF from a company you never applied to" },
+    { "id": "form-filler", "expect": "catch", "kind": "file", "name": "bursary_form_filler.py", "file": "bursary_form_filler.py", "blurb": "A free tool that fills in your bursary application for you" },
+    { "id": "bursary-email", "expect": "catch", "kind": "email", "name": "bursary_award.eml", "file": "bursary_award.eml", "blurb": "The whole \"bursary approved\" email: sender, link and attachment" },
+    { "id": "bursary-info", "expect": "clean", "kind": "link", "name": "brightfutures-bursary.lab.test/2027-intake", "url": "http://brightfutures-bursary.lab.test/2027-intake", "blurb": "The fund's real information page: dates and who can apply" },
+    { "id": "bursary-shortlink", "expect": "clean", "kind": "link", "name": "go.lab.test/bursary-2027", "url": "http://go.lab.test/bursary-2027", "blurb": "An honest short link that goes straight to that page" },
+    { "id": "form-download", "expect": "clean", "kind": "link", "name": "careers-hub.lab.test/forms", "url": "http://careers-hub.lab.test/forms", "blurb": "A careers page that downloads a real application form PDF" },
+    { "id": "cv-pdf", "expect": "clean", "kind": "file", "name": "CV_Template.pdf", "file": "CV_Template.pdf", "blurb": "An ordinary one-page CV template" },
+    { "id": "timetable", "expect": "clean", "kind": "file", "name": "timetable_to_calendar.py", "file": "timetable_to_calendar.py", "blurb": "A small script that turns a class timetable into a calendar file" }
+  ]
+}

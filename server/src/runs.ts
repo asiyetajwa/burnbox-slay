@@ -169,7 +169,7 @@ async function execute(r: Run, input: Buffer): Promise<void> {
   save(r);
 }
 
-const RELAY = new Set(['stage', 'canary', 'egress', 'lookup', 'write_denied', 'delete_denied', 'post', 'page', 'done', 'error']);
+const RELAY = new Set(['stage', 'canary', 'egress', 'lookup', 'write_denied', 'delete_denied', 'post', 'page', 'hop', 'download', 'done', 'error']);
 
 async function finishEmail(r: Run, report: Record<string, unknown>): Promise<void> {
   type Att = { name: string; size: number; data?: string | null };
@@ -235,24 +235,28 @@ async function finishEmail(r: Run, report: Record<string, unknown>): Promise<voi
   save(r);
 }
 
-export function samplesList(): { id: string; name: string; kind: Kind; blurb: string; available: boolean }[] {
-  const has = (f: string): boolean => existsSync(join(config.samplesDir, f));
-  return [
-    { id: 'email', name: 'invoice_overdue.eml', kind: 'email', blurb: 'The whole "invoice overdue" email: sender, link and attachment', available: has('invoice_overdue.eml') },
-    { id: 'invoice', name: 'invoice_sample.py', kind: 'file', blurb: 'An "invoice helper" from an overdue invoice email', available: has('invoice_sample.py') },
-    { id: 'phish', name: 'invoices-portal.lab.test/view', kind: 'link', blurb: 'A login page asking you to sign in to see an invoice', available: true },
-    { id: 'benign', name: 'benign_sample.py', kind: 'file', blurb: 'A harmless script that writes one note', available: has('benign_sample.py') },
-  ];
+type Case = { id: string; expect: 'catch' | 'clean'; kind: Kind; name: string; url?: string; file?: string; blurb: string };
+
+/** The built-in test cases, from samples/cases.json (the same list scripts/measure.mjs runs). */
+function cases(): Case[] {
+  try {
+    return (JSON.parse(readFileSync(join(config.samplesDir, 'cases.json'), 'utf8')) as { cases: Case[] }).cases;
+  } catch {
+    return [];
+  }
+}
+
+export function samplesList(): { id: string; name: string; kind: Kind; blurb: string; expect: 'catch' | 'clean'; available: boolean }[] {
+  return cases().map((c) => ({ id: c.id, name: c.name, kind: c.kind, blurb: c.blurb, expect: c.expect, available: c.url ? true : existsSync(join(config.samplesDir, c.file ?? '')) }));
 }
 
 export function sampleInput(id: string): { kind: Kind; name: string; input: Buffer } | undefined {
-  if (id === 'invoice' || id === 'benign') {
-    const name = `${id}_sample.py`;
-    return { kind: 'file', name, input: readFileSync(join(config.samplesDir, name)) };
-  }
-  if (id === 'email') return { kind: 'email', name: 'invoice_overdue.eml', input: readFileSync(join(config.samplesDir, 'invoice_overdue.eml')) };
-  if (id === 'phish') return { kind: 'link', name: 'invoices-portal.lab.test/view', input: Buffer.from('http://invoices-portal.lab.test/view?inv=88213') };
-  return undefined;
+  const c = cases().find((x) => x.id === id);
+  if (!c) return undefined;
+  if (c.url) return { kind: c.kind, name: c.name, input: Buffer.from(c.url) };
+  if (!c.file || c.file.includes('/') || c.file.includes('..')) return undefined;
+  const path = join(config.samplesDir, c.file);
+  return existsSync(path) ? { kind: c.kind, name: c.name, input: readFileSync(path) } : undefined;
 }
 
 /** Is this upload an email? A saved .eml, or raw text that starts with mail headers. */

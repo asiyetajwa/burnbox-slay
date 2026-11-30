@@ -1,0 +1,75 @@
+From: "Bright Futures Bursary Fund" <awards@brightfutures-bursary.lab.test>
+Reply-To: payouts@brightfutures-bursery.lab.test
+Return-Path: <bounce@mass-mailer-4410.lab.test>
+To: student@university.example
+Subject: Congratulations! Your 2027 bursary of R 45,000 is approved
+Date: Mon, 30 Nov 2026 07:15:00 +0000
+Message-ID: <award.4471@mass-mailer-4410.lab.test>
+Authentication-Results: mx.university.example; spf=fail
+ smtp.mailfrom=mass-mailer-4410.lab.test; dkim=none; dmarc=fail
+ header.from=brightfutures-bursary.lab.test
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============6396631675433465993=="
+
+--===============6396631675433465993==
+Content-Type: multipart/alternative;
+ boundary="===============1865161849596647782=="
+
+--===============1865161849596647782==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Dear student,
+
+Your application for a 2027 Bright Futures bursary of R 45,000 has been appro=
+ved. To release the first payment, confirm your award within 24 hours or it g=
+oes to the next applicant.
+
+Confirm your bursary: https://brightfutures-bursary.lab.test/confirm
+
+Then open the attached acceptance form.
+
+Awards Office
+Bright Futures Bursary Fund
+
+--===============1865161849596647782==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body style=3D"font-family:Arial,sans-serif">
+<p>Dear student,</p>
+<p>Your application for a 2027 Bright Futures bursary of <b>R 45,000</b> has =
+been approved. To release the first payment, confirm your award within 24 hou=
+rs or it goes to the next applicant.</p>
+<p><a href=3D"http://brightfutures-bursary.lab.test/confirm?award=3D4471">Con=
+firm My Bursary</a></p>
+<p>Then open the attached acceptance form.</p>
+<p>Awards Office<br>Bright Futures Bursary Fund</p>
+</body></html>
+
+--===============1865161849596647782==--
+
+--===============6396631675433465993==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Bursary_Acceptance_Form.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgL09wZW5BY3Rp
+b24gPDwgL1MgL0xhdW5jaCAvRiAoYWNjZXB0X29mZmVyLmV4ZSkgL05ld1dpbmRvdyB0cnVlID4+
+ID4+CmVuZG9iagoyIDAgb2JqCjw8IC9UeXBlIC9QYWdlcyAvS2lkcyBbMyAwIFJdIC9Db3VudCAx
+ID4+CmVuZG9iagozIDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94
+IFswIDAgNjEyIDc5Ml0gL0NvbnRlbnRzIDQgMCBSIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0Yx
+IDUgMCBSID4+ID4+ID4+CmVuZG9iago0IDAgb2JqCjw8IC9MZW5ndGggMjIxID4+CnN0cmVhbQpC
+VCAvRjEgMTMgVGYgNzIgNzIwIFRkIChOb3J0aGJyaWRnZSBBbmFseXRpY3M6IEdyYWR1YXRlIE9m
+ZmVyKSBUaiBFVCBCVCAvRjEgMTMgVGYgNzIgNjk4IFRkIChDb25ncmF0dWxhdGlvbnMhIE9wZW4g
+dGhlIGF0dGFjaGVkIGZvcm0gdG8gYWNjZXB0LikgVGogRVQgQlQgL0YxIDEzIFRmIDcyIDY3NiBU
+ZCAoQnVybiBCb3ggdGVzdCBjYXNlLiBOb3QgYSByZWFsIGNvbXBhbnkuKSBUaiBFVAplbmRzdHJl
+YW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9u
+dCAvSGVsdmV0aWNhID4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAw
+MDAwMDkgMDAwMDAgbiAKMDAwMDAwMDEyNSAwMDAwMCBuIAowMDAwMDAwMTgyIDAwMDAwIG4gCjAw
+MDAwMDAzMDggMDAwMDAgbiAKMDAwMDAwMDU4MCAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYg
+L1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjY1MAolJUVPRgo=
+
+--===============6396631675433465993==--
