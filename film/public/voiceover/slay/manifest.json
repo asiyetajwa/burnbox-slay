@@ -1,0 +1,78 @@
+{
+  "voiceId": "nPczCjzI2devNBz1zQrb",
+  "modelId": "eleven_multilingual_v2",
+  "music": "music/slay-bed.mp3",
+  "musicStart": 0,
+  "clips": [
+    {
+      "id": "hook",
+      "file": "voiceover/slay/hook.mp3",
+      "seconds": 17.451837
+    },
+    {
+      "id": "scale",
+      "file": "voiceover/slay/scale.mp3",
+      "seconds": 18.473832
+    },
+    {
+      "id": "title",
+      "file": "voiceover/slay/title.mp3",
+      "seconds": 3.214127
+    },
+    {
+      "id": "drop",
+      "file": "voiceover/slay/drop.mp3",
+      "seconds": 5.842562
+    },
+    {
+      "id": "envelope",
+      "file": "voiceover/slay/envelope.mp3",
+      "seconds": 8.277732
+    },
+    {
+      "id": "split",
+      "file": "voiceover/slay/split.mp3",
+      "seconds": 3.272698
+    },
+    {
+      "id": "verdict",
+      "file": "voiceover/slay/verdict.mp3",
+      "seconds": 13.153787
+    },
+    {
+      "id": "link",
+      "file": "voiceover/slay/link.mp3",
+      "seconds": 9.152268
+    },
+    {
+      "id": "shortlink",
+      "file": "voiceover/slay/shortlink.mp3",
+      "seconds": 7.404036
+    },
+    {
+      "id": "download",
+      "file": "voiceover/slay/download.mp3",
+      "seconds": 8.780748
+    },
+    {
+      "id": "clean",
+      "file": "voiceover/slay/clean.mp3",
+      "seconds": 7.669864
+    },
+    {
+      "id": "numbers",
+      "file": "voiceover/slay/numbers.mp3",
+      "seconds": 16.966122
+    },
+    {
+      "id": "verify",
+      "file": "voiceover/slay/verify.mp3",
+      "seconds": 5.97161
+    },
+    {
+      "id": "outro",
+      "file": "voiceover/slay/outro.mp3",
+      "seconds": 2.195351
+    }
+  ]
+}
