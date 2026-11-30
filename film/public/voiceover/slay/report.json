@@ -1,0 +1,362 @@
+[
+  {
+    "id": "hook",
+    "script": "Our work runs on files and links from people we've never met. A stranger's attachment. A shared drive. A file that lands in the middle of a hackathon. We open them on the same laptops that hold our accounts and our code, and we never had a safe way to ask what a file really does before we opened it.",
+    "chosen": 2,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 17.433424,
+        "heard": "Our work runs on files and links from people we've never met, a stranger's attachment, a shared drive, a file that lands in the middle of a hackathon. We open them on the same laptops that hold our accounts and our code, and we never had a safe way to ask what a file really does before we opened it.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.593583
+      },
+      {
+        "take": 2,
+        "seconds": 17.451837,
+        "heard": "Our work runs on files and links from people we've never met, a stranger's attachment, a shared drive, a file that lands in the middle of a hackathon. We open them on the same laptops that hold our accounts and our code, and we never had a safe way to ask what a file really does before we opened it.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.569138
+      }
+    ]
+  },
+  {
+    "id": "scale",
+    "script": "Then we saw the same problem everywhere. Students get a message saying their bursary is approved, if they just sign in. Job seekers get an offer letter for an internship they never applied for. One wrong click can hand over an account, a wallet, or a laptop, and the tools that exist are built for security teams, not for them.",
+    "chosen": 1,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 18.473832,
+        "heard": "Then we saw the same problem everywhere. Students get a message saying their bursary is approved if they just sign in. Job seekers get an offer letter for an internship they never applied for. One wrong click can hand over an account, a wallet, or a laptop, and the tools that exist are built for security teams, not for them.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.541655
+      },
+      {
+        "take": 2,
+        "seconds": 20.204966,
+        "heard": "Then we saw the same problem everywhere. Students get a message saying their bursary is approved if they just sign in. Job seekers get an offer letter for an internship they never applied for. One wrong click can hand over an account, a wallet, or a laptop, and the tools that exist are built for security teams, not for them.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.77161
+      },
+      {
+        "take": 3,
+        "seconds": 18.430023,
+        "heard": "Then we saw the same problem everywhere. Students get a message saying their bursary is approved if they just sign in. Job seekers get an offer letter for an internship they never applied for. One wrong click can hand over an account, a wallet, or a laptop. And the tools that exist are built for security teams, not for them.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.735238
+      }
+    ]
+  },
+  {
+    "id": "title",
+    "script": "So we built Burn Box. Before you open it, burn it.",
+    "chosen": 1,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 3.214127,
+        "heard": "So we built Burn Box. Before you open it, burn it.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.448299
+      },
+      {
+        "take": 2,
+        "seconds": 3.347279,
+        "heard": "So we built Burn Box. Before you open it, burn it.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.477823
+      }
+    ]
+  },
+  {
+    "id": "drop",
+    "script": "Here is that bursary email. We don't open it. We drop it into Burn Box, and no account is needed.",
+    "chosen": 1,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 5.842562,
+        "heard": "Here is that bursary email. We don't open it. We drop it into Burn Box, and no account is needed.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.511769
+      },
+      {
+        "take": 2,
+        "seconds": 6.125918,
+        "heard": "Here is that bursary email. We don't open it. We drop it into Burn Box, and no account is needed.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.590907
+      }
+    ]
+  },
+  {
+    "id": "envelope",
+    "script": "Even reading the email happens inside a sealed box, far from our computer. The sender fails every check, and replies would go to a lookalike address.",
+    "chosen": 2,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 9.712562,
+        "heard": "Even reading the email happens inside a sealed box, far from our computer. The sender fails every check, and replies would go to a lookalike address.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.74839
+      },
+      {
+        "take": 2,
+        "seconds": 8.277732,
+        "heard": "Even reading the email happens inside a sealed box, far from our computer. The sender fails every check, and replies would go to a lookalike address.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.496621
+      }
+    ]
+  },
+  {
+    "id": "split",
+    "script": "Then the link and the attachment each get a fresh box of their own.",
+    "chosen": 2,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 3.696893,
+        "heard": "Then the link and the attachment each get a fresh box of their own.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.527211
+      },
+      {
+        "take": 2,
+        "seconds": 3.272698,
+        "heard": "Then the link and the attachment each get a fresh box of their own.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0
+      }
+    ]
+  },
+  {
+    "id": "verdict",
+    "script": "Every box burns, and the model reads what actually happened, not how anything looked. Its answer is plain: Do Not Open. It can make a verdict stricter, but never softer, and every answer ends with a signed receipt.",
+    "chosen": 2,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 15.514535,
+        "heard": "Every box burns, and the model reads what actually happened, not how anything looked. Its answer is plain: \"Do not open.\" It can make a verdict stricter, but never softer, and every answer ends with a signed receipt.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.690952
+      },
+      {
+        "take": 2,
+        "seconds": 13.153787,
+        "heard": "Every box burns, and the model reads what actually happened, not how anything looked. Its answer is plain, \"Do not open.\" It can make a verdict stricter, but never softer, and every answer ends with a signed receipt.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.456939
+      }
+    ]
+  },
+  {
+    "id": "link",
+    "script": "Up close, the link opens a page that promises the money. The box types in a login that doesn't exist, and watches the page send it to a different site.",
+    "chosen": 3,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 9.291587,
+        "heard": "Up close, the link opens a page that promises the money. The box types in a login that doesn't exist and watches the page send it to a different site.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.651927
+      },
+      {
+        "take": 2,
+        "seconds": 9.43127,
+        "heard": "Up close, the link opens a page that promises the money. The box types in a login that doesn't exist and watches the page send it to a different site.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.758685
+      },
+      {
+        "take": 3,
+        "seconds": 9.152268,
+        "heard": "Up close, the link opens a page that promises the money. The box types in a login that doesn't exist and watches the page send it to a different site.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.64873
+      }
+    ]
+  },
+  {
+    "id": "shortlink",
+    "script": "Some traps hide behind a short link. This one hops through a tracker to a sign-in page on another site, and the box follows every hop.",
+    "chosen": 1,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 7.404036,
+        "heard": "Some traps hide behind a short link. This one hops through a tracker to a sign-in page on another site, and the box follows every hop.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.621383
+      },
+      {
+        "take": 2,
+        "seconds": 7.607143,
+        "heard": "Some traps hide behind a short link. This one hops through a tracker to a sign-in page on another site, and the box follows every hop.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.656939
+      }
+    ]
+  },
+  {
+    "id": "download",
+    "script": "Others hand you a file. This offer letter is really a program wearing the name of a PDF, and the box stops the download before it can land.",
+    "chosen": 2,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 8.818005,
+        "heard": "Others hand you a file. This offer letter is really a program wearing the name of a PDF, and the box stops the download before it can land.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.681134
+      },
+      {
+        "take": 2,
+        "seconds": 8.780748,
+        "heard": "Others hand you a file. This offer letter is really a program wearing the name of a PDF, and the box stops the download before it can land.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.383061
+      }
+    ]
+  },
+  {
+    "id": "clean",
+    "script": "And it's just as clear when something is fine. The fund's real page, even behind a short link, comes back Safe.",
+    "chosen": 2,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 6.54229,
+        "heard": "And it's just as clear when something is fine. The FundsReal page, even behind a short link, comes back safe.",
+        "distance": 2,
+        "repeated": [],
+        "longestPause": 0.5322
+      },
+      {
+        "take": 2,
+        "seconds": 7.669864,
+        "heard": "And it's just as clear when something is fine. The fund's real page, even behind a short link, comes back safe.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.609229
+      }
+    ]
+  },
+  {
+    "id": "numbers",
+    "script": "We built eleven test cases into the app, six traps and five clean ones, and ran them three times on the live site. All eighteen traps were caught, and all fifteen clean runs passed, with no false alarms. We wrote those cases ourselves, so this is a best case, and anyone can run them again.",
+    "chosen": 1,
+    "clean": false,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 16.966122,
+        "heard": "We built 11 test cases into the app, six traps and five clean ones, and ran them three times on the live site. All 18 traps were caught, and all 15 clean runs passed with no false alarms. We wrote those cases ourselves, so this is a best case, and anyone can run them again.",
+        "distance": 3,
+        "repeated": [],
+        "longestPause": 0.592721
+      },
+      {
+        "take": 2,
+        "seconds": 17.555714,
+        "heard": "We built 11 test cases into the app, six traps and five clean ones, and ran them three times on the live site. All 18 traps were caught, and all 15 clean runs passed with no false alarms. We wrote those cases ourselves, so this is a best case, and anyone can run them again.",
+        "distance": 3,
+        "repeated": [],
+        "longestPause": 0.667868
+      },
+      {
+        "take": 3,
+        "seconds": 16.68381,
+        "heard": "We built 11 test cases into the app, six traps and five clean ones, and ran them three times on the live site. All 18 traps were caught, and all 15 clean runs passed with no false alarms. We wrote those cases ourselves, so this is a best case, and anyone can run them again.",
+        "distance": 3,
+        "repeated": [],
+        "longestPause": 0.608707
+      }
+    ]
+  },
+  {
+    "id": "verify",
+    "script": "Anyone can check a receipt, too. The real one is valid. Change one word, and it isn't.",
+    "chosen": 1,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 5.97161,
+        "heard": "Anyone can check a receipt too. The real one is valid. Change one word and it isn't.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.402018
+      },
+      {
+        "take": 2,
+        "seconds": 5.111995,
+        "heard": "Anyone can check a receipt too. The real one is valid. Change one word and it isn't.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.548005
+      }
+    ]
+  },
+  {
+    "id": "outro",
+    "script": "Burn Box. Before you open it, burn it.",
+    "chosen": 2,
+    "clean": true,
+    "takes": [
+      {
+        "take": 1,
+        "seconds": 2.461995,
+        "heard": "Burn box. Before you open it, burn it.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.310771
+      },
+      {
+        "take": 2,
+        "seconds": 2.195351,
+        "heard": "Burn box. Before you open it, burn it.",
+        "distance": 0,
+        "repeated": [],
+        "longestPause": 0.29458
+      }
+    ]
+  }
+]

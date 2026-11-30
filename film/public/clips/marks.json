@@ -30,9 +30,9 @@
     "seconds": 13.28
   },
   "clean": {
-    "go": 4.38,
-    "answer": 15.23,
-    "seconds": 16.32
+    "go": 4.32,
+    "answer": 15.17,
+    "seconds": 16.23
   },
   "cases": {
     "list": 1.47,
@@ -40,9 +40,9 @@
     "seconds": 5.4
   },
   "verify": {
-    "real": 3.33,
-    "forged-in": 9.2,
-    "forged": 12.45,
-    "seconds": 13.6
+    "real": 3.22,
+    "forged-in": 9.06,
+    "forged": 12.23,
+    "seconds": 13.37
   }
 }
