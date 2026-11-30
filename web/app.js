@@ -638,8 +638,9 @@
       return;
     }
     $('#q-card .v-top').className = `v-top ${CLS[r.verdict.level]}`; // colours the headline and fills the severity bar
-    $('#q-head').textContent = r.verdict.headline || WORD[r.verdict.level];
-    $('#q-summary').textContent = r.verdict.summary;
+    // The big title is the verdict word, as on the full verdict; the model's one-line headline leads the summary.
+    $('#q-head').textContent = WORD[r.verdict.level];
+    $('#q-summary').textContent = [r.verdict.headline, r.verdict.summary].filter(Boolean).join(' ');
     $('#q-reasons').innerHTML = (r.verdict.reasons ?? []).map((t) => `<li><span>${esc(t)}</span></li>`).join('');
     $('#q-receipt').hidden = !r.receipt; $('#q-receipt').setAttribute('href', `/api/runs/${r.id}/receipt`);
     $('#q-status').textContent = `Verdict: ${PILL[r.verdict.level]}.`;
