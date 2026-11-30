@@ -253,20 +253,31 @@ export function verdictBy(v: Pick<Verdict, 'source'>): string {
 
 const noDash = (s: string): string => s.replace(/\s*[—–]\s*/g, ', ');
 
+/**
+ * A file the box only read (never opened) did nothing: it can be set to run something, but it did not try. The model
+ * kept writing "the PDF tried to run a hidden program" for a PDF with a launch action, so its words are held to that.
+ */
+export function unopened(s: string): string {
+  return s
+    .replace(/\b(is|was|are|were) (trying|attempting) to (run|launch|start|execute|open)\b/gi, (_m, be: string, _v, verb: string) => `${be} set to ${verb}`)
+    .replace(/\b(tried|tries|attempted|attempts) to (run|launch|start|execute)\b/gi, (_m, _t, verb: string) => `is set to ${verb}`);
+}
+
 export async function writeVerdict(f: Facts, report: Record<string, unknown> | null, log: (msg: string) => void): Promise<Verdict> {
   const floor = floorOf(f);
   const tried = triedFrom(f);
   const base: Verdict = { level: floor.level, floor: floor.level, headline: `${WORD[floor.level]}.`, summary: stubSummary(f, floor.level), tried, reasons: floor.reasons, source: 'rules' };
   if (config.llm.stub) return base;
   const untrusted = { stdout: String(report?.stdout ?? '').slice(0, 1200), stderr: String(report?.stderr ?? '').slice(0, 600), indicators: f.indicators, title: f.title };
-  return withModel(base, { ...f, title: undefined, evidence_floor: floor.level, untrusted }, floor.level, log);
+  return withModel(base, { ...f, title: undefined, evidence_floor: floor.level, untrusted }, floor.level, log, f.kind === 'file' && !f.executed);
 }
 
-async function withModel(base: Verdict, payload: unknown, floor: Level, log: (msg: string) => void): Promise<Verdict> {
+async function withModel(base: Verdict, payload: unknown, floor: Level, log: (msg: string) => void, staticFile = false): Promise<Verdict> {
   try {
     const m = await askModel(payload, floor);
     const level = RANK[m.level] >= RANK[floor] ? m.level : floor;
-    return { ...base, level, headline: noDash(m.headline) || base.headline, summary: noDash(m.summary) || base.summary, reasons: m.reasons.length ? m.reasons.map(noDash) : base.reasons, source: 'model', model: m.model, latencyMs: m.latencyMs, tokens: m.tokens };
+    const words = (t: string): string => (staticFile ? unopened(noDash(t)) : noDash(t));
+    return { ...base, level, headline: words(m.headline) || base.headline, summary: words(m.summary) || base.summary, reasons: m.reasons.length ? m.reasons.map(words) : base.reasons, source: 'model', model: m.model, latencyMs: m.latencyMs, tokens: m.tokens };
   } catch (e) {
     log(`Inference failed, using the rules verdict: ${(e as Error).message}`);
     return base;
@@ -275,7 +286,7 @@ async function withModel(base: Verdict, payload: unknown, floor: Level, log: (ms
 
 // Emails: the envelope findings plus one verdict per link and attachment, each from its own box.
 export type Finding = { what: string; detail: string; severity: 'high' | 'medium' | 'low' | 'ok' };
-export type ChildSummary = { id: string; kind: 'file' | 'link'; name: string; level: Level | null; reason: string; summary: string };
+export type ChildSummary = { id: string; kind: 'file' | 'link'; name: string; level: Level | null; reason: string; summary: string; opened?: boolean };
 export type EmailFacts = {
   subject: string;
   from: string;
@@ -321,5 +332,5 @@ export async function writeEmailVerdict(e: EmailFacts, log: (msg: string) => voi
   const base: Verdict = { level: floor.level, floor: floor.level, headline: `${WORD[floor.level]}.`, summary: parts.join(' '), tried, reasons: floor.reasons, source: 'rules' };
   if (config.llm.stub) return base;
   const payload = { email: { subject: e.subject, from: e.from, fromName: e.fromName, replyTo: e.replyTo, auth: e.auth, forwardedBy: e.forwardedBy, findings: e.findings }, boxes: e.children, evidence_floor: floor.level, untrusted: { subject: e.subject, fromName: e.fromName } };
-  return withModel(base, payload, floor.level, log);
+  return withModel(base, payload, floor.level, log, e.children.some((c) => c.kind === 'file' && c.opened === false));
 }

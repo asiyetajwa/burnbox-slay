@@ -59,3 +59,11 @@ test('every case in samples/cases.json is well formed and its file exists', () =
   }
   assert.ok(cases.some((c) => c.expect === 'clean') && cases.some((c) => c.expect === 'catch'));
 });
+
+test('words about an unopened file never say it tried to run something', async () => {
+  const { unopened } = await import('../src/verdict.ts');
+  assert.equal(unopened('When tested, the attached PDF tried to run a hidden program.'), 'When tested, the attached PDF is set to run a hidden program.');
+  assert.equal(unopened('Because it tries to run something on your computer'), 'Because it is set to run something on your computer');
+  assert.equal(unopened('the file is trying to launch hidden software'), 'the file is set to launch hidden software');
+  assert.equal(unopened('It contains instructions to launch a program.'), 'It contains instructions to launch a program.');
+});

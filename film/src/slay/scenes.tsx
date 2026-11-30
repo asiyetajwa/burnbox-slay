@@ -70,12 +70,13 @@ const Dial: React.FC<{ size: number; lit: number; turn: number; glow?: number }>
   );
 };
 
-/** Live-site footage, full frame, from `from` seconds, with camera keys in frame pixels. Holds the last frame. */
-const Footage: React.FC<{ clip: Clip; from: number; keys: Key[] }> = ({ clip, from, keys }) => {
+/** Live-site footage, full frame, from `from` seconds, with camera keys in frame pixels. Holds the last frame, or the
+ *  frame at `until` seconds into the clip when given, so a shot can hold one moment before the next cut. */
+const Footage: React.FC<{ clip: Clip; from: number; keys: Key[]; until?: number }> = ({ clip, from, keys, until }) => {
   const frame = useCurrentFrame();
   const m = MARKS[clip];
   if (!m) return <Center><div style={{ fontFamily: theme.mono, fontSize: 30, color: theme.fg3 }}>[ {clip} · not recorded yet ]</div></Center>;
-  const left = Math.round(((m.seconds ?? 0) - from) * FPS) - 2;
+  const left = Math.round((Math.min(m.seconds ?? 0, until ?? Infinity) - from) * FPS) - 2;
   const cam: CamKey[] = keys.map((k) => ({ f: k.f, x: k.px - 960, y: k.py - 540, z: k.z }));
   return (
     <Camera keys={cam}>
@@ -226,12 +227,27 @@ export const SplitScene = shot('email', () => mk('email', 'split') - 0.5, (d) =>
   { f: Math.max(30, d - 10), px: 1300, py: 470, z: 1.65 },
 ], '03', 'One fresh box for each part');
 
-export const VerdictScene = shot('email', () => mk('email', 'verdict') - 0.3, (d) => [
-  { f: 0, px: 960, py: 540, z: 1 },
-  { f: 45, px: 640, py: 420, z: 1.35 },
-  { f: Math.round(d * 0.5), px: 640, py: 420, z: 1.35 },
-  { f: Math.max(60, d - 12), px: 1430, py: 560, z: 1.35 },
-], '04', 'The verdict, and a signed receipt');
+// Holds on the verdict word and the plain-English summary, moves to the receipt, then shows what each box found.
+export const VerdictScene: React.FC<{ duration: number }> = ({ duration }) => {
+  const first = Math.round(duration * 0.68);
+  return (
+    <AbsoluteFill>
+      <Sequence durationInFrames={first}>
+        <Footage clip="email" from={Math.max(0, mk('email', 'verdict') - 0.3)} until={mk('email', 'scroll') - 0.1} keys={[
+          { f: 0, px: 960, py: 540, z: 1 },
+          { f: 40, px: 700, py: 420, z: 1.32 },
+          { f: Math.round(first * 0.6), px: 700, py: 440, z: 1.32 },
+          { f: Math.max(50, first - 6), px: 1420, py: 470, z: 1.32 },
+        ]} />
+      </Sequence>
+      <Sequence from={first}>
+        <Footage clip="email" from={mk('email', 'scroll') + 0.2} keys={[{ f: 0, px: 720, py: 560, z: 1.2 }, { f: Math.max(30, duration - first - 8), px: 720, py: 600, z: 1.26 }]} />
+      </Sequence>
+      <Vignette />
+      <Caption step="04" text="The verdict, and a signed receipt" />
+    </AbsoluteFill>
+  );
+};
 
 export const LinkScene = caseShot('link', '05', 'A fake login, traced to another site');
 export const ShortlinkScene = caseShot('shortlink', '06', 'A short link, every hop followed');
@@ -286,12 +302,22 @@ export const NumbersScene: React.FC<{ duration: number }> = () => {
   );
 };
 
-export const VerifyScene = shot('verify', () => 0.4, (d) => [
-  { f: 0, px: 760, py: 420, z: 1.2 },
-  { f: Math.round((mk('verify', 'real') - 0.4) * FPS), px: 640, py: 520, z: 1.35 },
-  { f: Math.round((mk('verify', 'forged') - 0.4) * FPS), px: 640, py: 520, z: 1.35 },
-  { f: Math.max(60, d - 10), px: 660, py: 520, z: 1.4 },
-], '09', 'Anyone can check a receipt');
+// The real receipt checks out; then the same receipt, its verdict changed to Safe, does not. The typing is cut out.
+export const VerifyScene: React.FC<{ duration: number }> = ({ duration }) => {
+  const first = Math.round(duration * 0.48);
+  return (
+    <AbsoluteFill>
+      <Sequence durationInFrames={first}>
+        <Footage clip="verify" from={Math.max(0, mk('verify', 'real') - 1.4)} until={mk('verify', 'forged-in') - 1.2} keys={[{ f: 0, px: 700, py: 480, z: 1.3 }, { f: first, px: 680, py: 520, z: 1.38 }]} />
+      </Sequence>
+      <Sequence from={first}>
+        <Footage clip="verify" from={Math.max(0, mk('verify', 'forged') - 0.5)} keys={[{ f: 0, px: 680, py: 500, z: 1.3 }, { f: Math.max(30, duration - first - 8), px: 660, py: 560, z: 1.38 }]} />
+      </Sequence>
+      <Vignette />
+      <Caption step="09" text="Anyone can check a receipt" />
+    </AbsoluteFill>
+  );
+};
 
 export const OutroScene: React.FC<{ duration: number }> = () => {
   const frame = useCurrentFrame();

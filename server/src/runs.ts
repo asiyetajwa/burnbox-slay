@@ -202,7 +202,7 @@ async function finishEmail(r: Run, report: Record<string, unknown>): Promise<voi
   push(r, { type: 'stage', stage: 'verdict' });
   const children: ChildSummary[] = kids.map((k) => ({
     id: k.id, kind: k.kind === 'link' ? 'link' : 'file', name: k.name, level: k.verdict?.level ?? null,
-    reason: k.verdict?.reasons[0] ?? k.error ?? '', summary: k.verdict?.summary ?? '',
+    reason: k.verdict?.reasons[0] ?? k.error ?? '', summary: k.verdict?.summary ?? '', opened: k.facts ? k.facts.executed : undefined,
   }));
   const ef: EmailFacts = {
     subject: String(report.subject ?? ''), from: String(report.from ?? ''), fromName: String(report.fromName ?? ''),
