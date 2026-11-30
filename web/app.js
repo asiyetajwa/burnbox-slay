@@ -166,15 +166,27 @@
     setMode(mode);
   }
   $('#clear').addEventListener('click', reset);
-  const SAMPLE_NOTE = { email: 'Test email · opened in a box, then split into a box per link and attachment', phish: 'Test link · opens in a browser inside the box' };
-  document.querySelectorAll('.sample').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.sample;
-    const kind = id === 'phish' ? 'link' : id === 'email' ? 'email' : 'file';
-    setMode(kind);
-    choice = { type: 'sample', id, name: b.querySelector('b').textContent, kind };
+  // The built-in test cases (samples/cases.json): half are planted traps, half are clean controls.
+  const SAMPLE_NOTE = { email: 'Test email · opened in a box, then split into a box per link and attachment', link: 'Test link · opens in a browser inside the box, on a private lab network', file: 'Test file · self-written, harmless outside the box' };
+  const ICON = { link: 'URL', email: 'EML' };
+  function pickSample(b, c) {
+    setMode(c.kind);
+    choice = { type: 'sample', id: c.id, name: c.name, kind: c.kind };
     document.querySelectorAll('.sample').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    showChosen(choice.name, SAMPLE_NOTE[id] ?? 'Test file · self-written, harmless outside the box');
-  }));
+    showChosen(c.name, SAMPLE_NOTE[c.kind]);
+  }
+  api('/api/samples').then((list) => {
+    const box = $('#samples');
+    box.replaceChildren();
+    for (const c of list.filter((x) => x.available)) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sample'; b.dataset.sample = c.id; b.setAttribute('aria-pressed', 'false');
+      const ext = ICON[c.kind] ?? (c.name.includes('.') ? `.${c.name.split('.').pop().toUpperCase()}` : 'FILE');
+      b.innerHTML = `<span class="ico">${esc(ext)}</span><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span>`;
+      b.addEventListener('click', () => pickSample(b, c));
+      box.append(b);
+    }
+  }).catch(() => { $('#samples').textContent = 'The test cases could not be loaded.'; });
   for (const [dropSel, inSel] of [['#drop', '#file-in'], ['#eml-drop', '#eml-in']]) {
     const drop = $(dropSel), input = $(inSel);
     ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
@@ -314,6 +326,8 @@
         return 500;
       }
       case 'form': line('note', 'page', `${e.fields} fields, sends to ${e.action}`, e.at); return 400;
+      case 'hop': line(e.from === e.to ? 'note' : 'egress', 'hop', `${e.from} > ${e.to}`, e.at); return 350;
+      case 'download': line(/\.(exe|scr|com|bat|cmd|js|jse|vbs|vbe|wsf|wsh|msi|msix|lnk|hta|ps1|jar|apk|dll|pif|cpl|iso|img)$/i.test(e.name ?? '') ? 'canary' : 'note', 'download', `${e.name}  STOPPED, not saved`, e.at); return 450;
       case 'typed': if ($('#f-user')) { $('#f-user').textContent = e.user ?? ''; $('#f-pass').textContent = '••••••••••'; } line('canary', 'typed', `${e.user} and a one-time password (fake)`, e.at); return 400;
       case 'post': line('canary', 'posted', `to ${e.to}${e.crossSite ? '  (not the page you saw)' : ''}`, e.at); return 450;
       case 'note': line('note', 'note', e.message, e.at); return 200;
@@ -330,8 +344,8 @@
   }
 
   // Verdict.
-  const WORD = { malicious: 'Malicious.', suspicious: 'Suspicious.', safe: 'Safe.' };
-  const PILL = { malicious: 'Malicious', suspicious: 'Suspicious', safe: 'Safe' };
+  const WORD = { malicious: 'Do Not Open.', suspicious: 'Suspicious.', safe: 'Safe.' };
+  const PILL = { malicious: 'Do Not Open', suspicious: 'Suspicious', safe: 'Safe' };
   const CLS = { malicious: 'mal', suspicious: 'sus', safe: 'safe' };
   const utc = (iso) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC` : '');
   function renderVerdict(r) {

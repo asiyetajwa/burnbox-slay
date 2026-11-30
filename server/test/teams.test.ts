@@ -100,7 +100,7 @@ test('team-less runs stay on the public list, and team runs are not on it', asyn
 });
 
 test('an unknown team code stops a run from being created', async () => {
-  const bad = await post('/api/runs', { sample: 'benign' }, { 'x-team-code': 'unknown-unknown-unknown-unknown' });
+  const bad = await post('/api/runs', { sample: 'timetable' }, { 'x-team-code': 'unknown-unknown-unknown-unknown' });
   assert.equal(bad.status, 400);
   const list = await (await fetch(`${base}/api/runs`)).json() as { id: string }[];
   assert.equal(list.length, 2);

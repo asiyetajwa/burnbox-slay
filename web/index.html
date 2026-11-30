@@ -94,6 +94,7 @@ p { margin: 0; }
 .sample b { font: 500 14px/1.2 var(--mono); }
 .sample span { font-size: 13px; color: var(--fg-2); }
 .how { padding: 18px 20px; display: grid; gap: 10px; }
+.side-note { font-size: 13.5px; color: var(--fg-2); font-weight: 300; margin-top: -4px; }
 .how ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--fg-2); font-size: 14px; font-weight: 300; }
 
 /* Run view */
@@ -295,7 +296,7 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: rgba(255, 255, 255
     <section class="new">
       <div>
         <h1>What are you <span>afraid to open?</span></h1>
-        <p class="lede">Hand it over. Burn Box opens it inside a sealed box with no internet, watches everything it tries, then burns the box. You get a plain verdict and a receipt.</p>
+        <p class="lede">A bursary that says you won. An internship offer you never applied for. A link in the class group chat. Before you open it, hand it over: Burn Box opens it inside a sealed box far from your computer, watches everything it does, then burns the box. You get a plain answer, Safe, Suspicious or Do Not Open, and a receipt to prove it.</p>
         <div class="intake dev">
           <div class="seg" role="group" aria-label="What to check">
             <button type="button" id="m-file" aria-pressed="true">A File</button>
@@ -307,13 +308,13 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: rgba(255, 255, 255
               <input type="file" id="file-in" aria-label="Choose a file">
               <svg viewBox="-50 -50 100 100" width="58" height="58" aria-hidden="true"><g id="open-cube"></g></svg>
               <b>Drop the file here</b>
-              <small>Or tap to choose. Scripts, documents, archives, up to 25 MB.</small>
+              <small>Or tap to choose. PDFs, documents, programs, archives, up to 25 MB.</small>
             </label>
           </div>
           <div id="link-pane" class="link-in" hidden>
             <label for="link">Paste the link</label>
             <input id="link" type="url" inputmode="url" placeholder="https://" autocomplete="off">
-            <small>A browser inside the box visits it. If the page asks for a login, the box types fake details, so nothing real is ever entered.</small>
+            <small>A browser inside the box visits it for you. If the page asks you to sign in, the box types fake details, so your real password is never used.</small>
           </div>
           <div id="email-pane" class="email-in" hidden>
             <div class="forward">
@@ -330,26 +331,22 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: rgba(255, 255, 255
           </div>
           <div id="chosen" class="chosen" hidden><i></i><div><b></b><span></span></div><button type="button" id="clear">Change</button></div>
           <div class="go-row">
-            <button class="btn go" type="button" id="detonate" disabled>Detonate It</button>
-            <p>The box has no route to the internet and is destroyed when the run ends.</p>
+            <button class="btn go" type="button" id="detonate" disabled>Burn It</button>
+            <p>No account needed. The box has no route to the internet and is destroyed when the check ends.</p>
           </div>
         </div>
       </div>
       <aside class="side">
-        <p class="eyebrow">Or Try a Test Sample</p>
-        <div class="samples">
-          <button class="sample" type="button" data-sample="email" aria-pressed="false"><span class="ico">EML</span><b>invoice_overdue.eml</b><span>The whole "invoice overdue" email: sender, link and attachment</span></button>
-          <button class="sample" type="button" data-sample="invoice" aria-pressed="false"><span class="ico">.PY</span><b>invoice_sample.py</b><span>An "invoice helper" from an overdue invoice email</span></button>
-          <button class="sample" type="button" data-sample="phish" aria-pressed="false"><span class="ico">URL</span><b>phish_page</b><span>A login page asking you to sign in to see an invoice</span></button>
-          <button class="sample" type="button" data-sample="benign" aria-pressed="false"><span class="ico">.PY</span><b>benign_sample.py</b><span>A harmless script that writes one note</span></button>
-        </div>
+        <p class="eyebrow">Or Try a Test Case</p>
+        <p class="side-note">Some of these are traps built to look real, and some are perfectly safe. Can you tell which before Burn Box does?</p>
+        <div class="samples" id="samples"></div>
         <div class="how dev">
           <p class="eyebrow">What Happens</p>
           <ol>
-            <li>A fresh box is sealed: no internet, read-only system, strict time and memory limits.</li>
-            <li>Fake secrets are planted inside: a cloud key, a crypto wallet, a password.</li>
+            <li>A fresh box is sealed, far from your computer: no internet, strict time and memory limits.</li>
+            <li>Fake bait is planted inside: saved passwords, a crypto wallet, account keys.</li>
             <li>The file runs, or the link opens, while every move is recorded.</li>
-            <li>The box is destroyed. The model reads the record and writes the verdict.</li>
+            <li>The box is destroyed. The model reads what actually happened, not how it looked, and writes the verdict in plain words.</li>
           </ol>
         </div>
         <p class="verify-link"><a href="#verify">Got a receipt? Check that it is real.</a></p>
@@ -369,8 +366,8 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: rgba(255, 255, 255
         <div class="box-wrap">
           <svg id="box" viewBox="-200 -160 400 320" aria-label="The sealed box"></svg>
           <div class="page-shot" id="shot" aria-hidden="true">
-            <div class="url">http://invoices-portal.lab.test/view?inv=88213</div>
-            <div class="pg"><b>Sign in to view invoice #88213</b><div class="fld" id="f-user"></div><div class="fld" id="f-pass"></div><div class="sub">Sign In</div></div>
+            <div class="url"></div>
+            <div class="pg"><b>Page</b><div class="fld" id="f-user"></div><div class="fld" id="f-pass"></div><div class="sub">Sign In</div></div>
           </div>
           <svg class="stamp" id="stamp" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
         </div>
@@ -512,7 +509,7 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: rgba(255, 255, 255
       <div class="team dev" id="team">
         <div id="team-in">
           <p class="eyebrow">Team View</p>
-          <p class="team-note">A team is a shared view of your runs, not an account. There are no passwords. Anyone who has the team code can see the team's runs and add to them. Keep the code private.</p>
+          <p class="team-note">Share checks with your study group, class or society. A team is a shared view of your runs, not an account: there are no passwords. Anyone who has the team code can see the team's runs and add to them. Keep the code private.</p>
           <div class="team-forms">
             <form id="team-new" autocomplete="off"><label for="team-name">Start a team</label><div class="row"><input id="team-name" maxlength="60" placeholder="Team name" required><button class="btn ghost" type="submit">Create</button></div></form>
             <form id="team-join" autocomplete="off"><label for="team-code">Join with a code</label><div class="row"><input id="team-code" placeholder="Team code" spellcheck="false" required><button class="btn ghost" type="submit">Join</button></div></form>
@@ -527,7 +524,7 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: rgba(255, 255, 255
           <div class="team-on-row"><div><p class="eyebrow">Your Team</p><b id="team-on-name"></b></div><button type="button" class="btn ghost" id="team-leave">Leave Team</button></div>
           <p class="team-note">New runs from this browser go to this team and stay off the public list. Anyone who knows a run number can still open that run.</p>
           <div class="filters" role="group" aria-label="Filter the team's runs">
-            <label>Verdict<select id="f-level"><option value="">All</option><option value="safe">Safe</option><option value="suspicious">Suspicious</option><option value="malicious">Malicious</option></select></label>
+            <label>Verdict<select id="f-level"><option value="">All</option><option value="safe">Safe</option><option value="suspicious">Suspicious</option><option value="malicious">Do Not Open</option></select></label>
             <label>Kind<select id="f-kind"><option value="">All</option><option value="file">File</option><option value="link">Link</option><option value="email">Email</option></select></label>
             <label>Date (UTC)<input type="date" id="f-date"></label>
             <button type="button" class="btn ghost" id="f-clear">Clear</button>
@@ -544,7 +541,7 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: rgba(255, 255, 255
     </section>
   </main>
 
-  <p class="mock-tag" id="foot">Every run happens in a fresh box on Google Cloud that is destroyed when it ends. Test samples are self-written and harmless outside the box.</p>
+  <p class="mock-tag" id="foot">Every run happens in a fresh box on Google Cloud that is destroyed when it ends. Test cases are self-written and harmless outside the box; their websites are invented and live only on a private lab network.</p>
 </div>
 <div class="toast" id="toast" role="status"></div>
 

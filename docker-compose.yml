@@ -57,7 +57,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks: [control]
 
-  # Demo phishing page and collector. Reachable only on the private lab network.
+  # The test cases' websites (sandbox/lab/lab.py). Reachable only on the private lab network.
   lab:
     build: { context: sandbox/lab }
     restart: unless-stopped
@@ -66,7 +66,7 @@ services:
     security_opt: [no-new-privileges:true]
     networks:
       lab:
-        aliases: [invoices-portal.lab.test, collector.lab.test]
+        aliases: [brightfutures-bursary.lab.test, go.lab.test, track.lab.test, student-verify.lab.test, careers-hub.lab.test, collector.lab.test]
 
   # The only way out for a link box: HTTPS tunnels and plain GET to public addresses.
   gate:

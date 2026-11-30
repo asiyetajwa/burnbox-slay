@@ -109,7 +109,9 @@ INDICATORS = [
     (rb"https?://[^\s'\"<>]{4,120}", "url"),
     (rb"(?i)powershell|cmd\.exe|wscript|mshta", "shell launcher"),
     (rb"(?i)AutoOpen|Document_Open|Workbook_Open", "macro runs on open"),
-    (rb"(?i)/JavaScript|/OpenAction|/Launch", "pdf active content"),
+    (rb"(?i)/JavaScript|/OpenAction", "pdf active content"),
+    # A PDF that starts another program when opened: no ordinary document needs this.
+    (rb"(?i)/Launch\b", "pdf launches a program"),
     (rb"(?i)CreateObject|Shell\(|WScript\.Shell", "macro shell call"),
 ]
 

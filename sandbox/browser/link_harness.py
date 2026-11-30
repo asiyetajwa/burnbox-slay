@@ -58,7 +58,9 @@ def main():
     deadline = time.time() + timeout
 
     report = {"kind": "link", "url": url, "executed": False, "requests": [], "posts": [], "pages": [], "events": [],
-              "canaries": {}, "blocked": [], "fs": {"added": [], "removed": [], "changed": []}}
+              "canaries": {}, "blocked": [], "fs": {"added": [], "removed": [], "changed": []},
+              # every address the main window was sent to, in order: HTTP redirects and script hops alike
+              "chain": [], "downloads": []}
     events = report["events"]
 
     def ev(e):
@@ -109,12 +111,41 @@ def main():
         except (AttributeError, PWError):
             pass
         page.on("requestfailed", lambda r: (not is_lab(r.url)) and r.failure and "ERR_NAME_NOT_RESOLVED" in (r.failure or "") and ev({"type": "lookup", "host": host_of(r.url)}))
-        page.on("download", lambda d: ev({"type": "write_denied", "path": f"download: {d.suggested_filename}"}))
+        def on_request(req):
+            try:
+                if req.is_navigation_request() and req.frame == page.main_frame:
+                    u = req.url[:300]
+                    if not report["chain"] or report["chain"][-1] != u:
+                        report["chain"].append(u)
+                        if len(report["chain"]) > 1:
+                            ev({"type": "hop", "from": host_of(report["chain"][-2]), "to": host_of(u), "url": u})
+            except PWError:
+                pass
+
+        def on_download(d):
+            # Downloads are never saved: the box only records what the page tried to hand over.
+            rec = {"name": (d.suggested_filename or "")[:160], "url": (d.url or "")[:300], "from": host_of(page.url)}
+            report["downloads"].append(rec)
+            ev({"type": "download", **rec})
+
+        page.on("request", on_request)
+        page.on("download", on_download)
 
         report["executed"] = True
         t0 = time.time()
         try:
-            page.goto(url, wait_until="load", timeout=min(15000, max(3000, (deadline - time.time()) * 1000)))
+            try:
+                page.goto(url, wait_until="load", timeout=min(15000, max(3000, (deadline - time.time()) * 1000)))
+            except PWError as e:
+                # A link that is itself a file download ends the navigation; that is a finding, not a failure.
+                if not report["downloads"] and "Download is starting" not in str(e):
+                    raise
+            # Let late script redirects and downloads happen, then settle on wherever the window ended up.
+            page.wait_for_timeout(2500)
+            try:
+                page.wait_for_load_state("load", timeout=5000)
+            except PWError:
+                pass
             title = page.title()[:120]
             report["pages"].append(page.url[:300])
             report["title"] = title
