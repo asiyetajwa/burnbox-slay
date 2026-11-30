@@ -1,12 +1,12 @@
 {
   "email": {
-    "dropped": 2.18,
+    "dropped": 2.2,
     "open": 4.54,
-    "flags": 7.54,
+    "flags": 7.56,
     "split": 10.86,
-    "verdict": 19.22,
-    "scroll": 23.12,
-    "seconds": 23.63
+    "verdict": 19.2,
+    "scroll": 23.1,
+    "seconds": 23.6
   },
   "link": {
     "detonate": 3.22,
