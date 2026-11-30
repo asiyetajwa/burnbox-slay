@@ -29,8 +29,11 @@ if ! command -v docker >/dev/null; then curl -fsSL https://get.docker.com | sh; 
 if ! command -v git >/dev/null; then apt-get update && apt-get install -y git; fi
 # gVisor gives every box its own user-space kernel: a stronger wall than plain containers.
 if [ "${WITH_GVISOR:-1}" = "1" ] && ! command -v runsc >/dev/null; then
-  curl -fsSL https://gvisor.dev/archive.key | gpg --dearmor -o /usr/share/keyrings/gvisor-archive-keyring.gpg
+  # apt reads keyrings and source lists as an unprivileged user, so these two files must be world-readable:
+  # under this script's umask 077 they would be root-only, and apt reports the key as missing (NO_PUBKEY).
+  curl -fsSL https://gvisor.dev/archive.key | gpg --batch --yes --dearmor -o /usr/share/keyrings/gvisor-archive-keyring.gpg
   echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/gvisor-archive-keyring.gpg] https://storage.googleapis.com/gvisor/releases release main" > /etc/apt/sources.list.d/gvisor.list
+  chmod 644 /usr/share/keyrings/gvisor-archive-keyring.gpg /etc/apt/sources.list.d/gvisor.list
   apt-get update && apt-get install -y runsc
   runsc install
   systemctl restart docker
