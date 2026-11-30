@@ -1,0 +1,45 @@
+name: Measure
+
+# Runs every built-in test case (samples/cases.json) against a live Burn Box and commits the results under results/.
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "The Burn Box to measure, e.g. http://203.0.113.10"
+        required: true
+      rounds:
+        description: "How many times to run the whole case set"
+        default: "3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the case set
+        env:
+          BASE: ${{ inputs.base }}
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          set -euo pipefail
+          OUT="results/$(date -u +%Y%m%d-%H%M)-measure.json"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          node scripts/measure.mjs "$BASE" "$ROUNDS" "$OUT"
+      - name: Commit the results
+        if: always()
+        run: |
+          [ -f "${OUT:-}" ] || exit 0
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results && git commit -qm "Measured the case set: $(python3 -c "import json;s=json.load(open('$OUT'))['summary'];print(s['casesRun'],'runs,',s['maliciousCaught'],'caught,',s['cleanPassedNoFalseAlarm'],'clean')")" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
