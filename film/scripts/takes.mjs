@@ -22,7 +22,11 @@ const scenes = [...source.matchAll(/id: '(\w+)',\s*voiceover:\s*\n?\s*(['"])(.*?
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 mkdirSync(`${outDir}/takes`, { recursive: true });
 
-const words = (t) => t.toLowerCase().replace(/-/g, ' ').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+// Transcribers write numbers as digits ("18"); scripts spell them ("eighteen"). Compare both as words.
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const spell = (n) => (n < 20 ? ONES[n] : n < 100 ? `${TENS[Math.floor(n / 10)]}${n % 10 ? ` ${ONES[n % 10]}` : ''}` : String(n));
+const words = (t) => t.toLowerCase().replace(/-/g, ' ').replace(/[^a-z0-9' ]/g, ' ').replace(/\b\d{1,2}\b/g, (d) => spell(Number(d))).split(/\s+/).filter(Boolean);
 function distance(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
