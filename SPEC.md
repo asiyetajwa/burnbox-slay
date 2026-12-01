@@ -1,4 +1,4 @@
-# Burn Box — Build Spec (SLAY HACKS 2026)
+# Burn Box: Build Spec (SLAY HACKS 2026)
 
 ## The entry
 - Event: SLAY HACKS 2026 (Devpost, slayy-hacks.devpost.com). Registered solo as inc-dribble on 2026-11-30.
