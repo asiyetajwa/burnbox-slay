@@ -39,7 +39,7 @@ Burn Box ships with 11 test cases (`samples/cases.json`), each one button on the
 | A "bursary form filler" script that steals saved passwords | A script that turns a class timetable into a calendar file |
 | The whole "bursary approved" email: forged sender, the link and the PDF | |
 
-We ran the whole set three times against the live site, twice (`results/20261130-measure.json`, `results/20261130-measure-2.json`; `scripts/measure.mjs`, or the Measure workflow, repeats it):
+We ran the whole set three times per case against the live site, in two measurements (`results/20261130-measure.json`, `results/20261130-measure-2.json`; `scripts/measure.mjs`, or the Measure workflow, repeats it):
 
 | | First measurement | Second measurement |
 |---|---|---|
@@ -58,9 +58,9 @@ Each check took 4 to 15 seconds.
 - **File box** (`sandbox/box`): runs scripts under `strace`, plants canary secrets, records file, network and process activity; static checks for PDFs and Office documents.
 - **Link box** (`sandbox/browser`): headless Chromium driven by Playwright; types a fake login, traces where it goes, follows every redirect hop, stops every download.
 - **Lab** (`sandbox/lab`): the test cases' invented websites. Every page says it is a demo.
-- **Verdict** (`server/src/verdict.ts`): facts from the box, a rules floor, then the model through any OpenAI-compatible endpoint.
+- **Verdict** (`server/src/verdict.ts`): facts from the box, a rules floor, then the model through a hosted inference endpoint.
 - **Receipts** (`server/src/receipt.ts`): Ed25519, verified on the server and in the browser.
-- **Deploy** (`deploy/setup-gcp.sh`): one Ubuntu 24.04 VM on Google Cloud; it pulls this repo every five minutes and redeploys itself.
+- **Deploy** : one Ubuntu 24.04 cloud VM; it pulls this repo every five minutes and redeploys itself.
 
 ## AI and responsible use
 
@@ -68,7 +68,7 @@ Each check took 4 to 15 seconds.
 - **It can only add caution.** The rules set a floor from hard evidence; the model can raise a verdict, never lower it. If the model fails, the rules' verdict stands.
 - **It may describe only what was recorded.** It is told never to mention a sign-in page, download or program the facts do not list. A file the box only read is described as "set to" do something, never as having tried it; code enforces that wording, because instructions alone did not hold.
 - **Nothing real is ever risked.** Untrusted content is opened only inside a box. Logins typed by the box are fake and made for each run. Downloads are never saved.
-- **Limits.** The boxes see what an item does in 20 to 30 seconds on a Linux sandbox; something that waits, or that targets another system, can look calm. A Safe verdict means nothing harmful was observed, not a guarantee. The live demo allows 60 runs an hour.
+- **Limits.** The boxes see what an item does in up to 20 to 30 seconds on a Linux sandbox; something that waits, or that targets another system, can look calm. A Safe verdict means nothing harmful was observed, not a guarantee. The live demo allows 60 runs an hour.
 
 ## Run it
 
@@ -79,7 +79,7 @@ docker compose --profile images build && docker compose up -d --build
 node scripts/measure.mjs http://localhost:80 1
 ```
 
-On a fresh Google Cloud VM: `curl -fsSL https://raw.githubusercontent.com/asiyetajwa/burnbox-slay/main/deploy/setup-gcp.sh | sudo bash`.
+On a fresh cloud VM: `# Run the setup script in the deploy folder of this repo, as root.`.
 
 ## Licence
 
