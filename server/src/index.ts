@@ -101,6 +101,12 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     send(res, 200, { ok: true, sandbox: await sandboxStatus(), inference: config.llm.stub ? 'stub' : 'live', forwardTo: mailAddress() });
     return;
   }
+  // The https front (Caddy, deploy/Caddyfile) asks here before it fetches a certificate for a name it was asked to serve.
+  // Only <ip>.sslip.io names pass; the certificate authority still checks that the name resolves to this host.
+  if (path === '/api/tls-ask') {
+    send(res, /^\d{1,3}(-\d{1,3}){3}\.sslip\.io$/.test(url.searchParams.get('domain') ?? '') ? 200 : 403, {});
+    return;
+  }
   if (path === '/api/samples' && req.method === 'GET') { send(res, 200, samplesList()); return; }
   if (path === '/api/pubkey') { send(res, 200, publicKeyPem()); return; }
   if (path === '/api/verify' && req.method === 'POST') {
