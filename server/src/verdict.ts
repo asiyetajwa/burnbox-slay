@@ -246,6 +246,16 @@ async function askModel(facts: unknown, floor: Level): Promise<{ level: Level; h
   }
 }
 
+/** The only words a viewer ever sees when the model could not write the verdict. */
+export const MODEL_DOWN = 'Model unavailable, rules verdict shown.';
+
+const PROVIDER_SIGNS = /inference|prepay|credits? (are )?depleted|ai studio|ai\.google|googleapis|generativelanguage|gemini|vertex|openai|anthropic|groq|together\.ai|fireworks|billing|api[ _-]?key|https?:\/\//i;
+
+/** A note about the model that names a provider, a billing page or a raw error becomes the generic line. */
+export function scrubNote(message: unknown): unknown {
+  return typeof message === 'string' && /inference|model/i.test(message) && PROVIDER_SIGNS.test(message) ? MODEL_DOWN : message;
+}
+
 /** Who wrote the verdict, for the receipt: the model when it wrote it, else the rules. The model is not named. */
 export function verdictBy(v: Pick<Verdict, 'source'>): string {
   return v.source === 'model' ? 'The model, over the rules floor' : 'Burn Box rules';
@@ -279,7 +289,9 @@ async function withModel(base: Verdict, payload: unknown, floor: Level, log: (ms
     const words = (t: string): string => (staticFile ? unopened(noDash(t)) : noDash(t));
     return { ...base, level, headline: words(m.headline) || base.headline, summary: words(m.summary) || base.summary, reasons: m.reasons.length ? m.reasons.map(words) : base.reasons, source: 'model', model: m.model, latencyMs: m.latencyMs, tokens: m.tokens };
   } catch (e) {
-    log(`Inference failed, using the rules verdict: ${(e as Error).message}`);
+    // The provider's own words (status body, billing links, its name) stay in the server log, never on a screen.
+    console.error(`[inference] ${(e as Error).message}`);
+    log(MODEL_DOWN);
     return base;
   }
 }

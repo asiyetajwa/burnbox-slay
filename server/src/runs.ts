@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { config } from './config.ts';
 import { detonate, makeCanaries, type BoxEvent, type BoxResult } from './sandbox.ts';
-import { factsFrom, writeEmailVerdict, verdictBy, writeVerdict, type ChildSummary, type EmailFacts, type Facts, type Finding, type Verdict } from './verdict.ts';
+import { factsFrom, scrubNote, writeEmailVerdict, verdictBy, writeVerdict, type ChildSummary, type EmailFacts, type Facts, type Finding, type Verdict } from './verdict.ts';
 import { signReceipt, type Receipt } from './receipt.ts';
 
 export type Kind = 'file' | 'link' | 'email';
@@ -48,6 +48,13 @@ export function loadRuns(): void {
     try {
       const r = JSON.parse(readFileSync(join(runsDir(), f), 'utf8')) as Run;
       if (r.status !== 'done') r.status = 'error';
+      // Runs saved before notes were scrubbed may hold a provider's raw error: clean them once, on disk too.
+      const dirty = r.events.some((e) => e.type === 'note' && scrubNote(e.message) !== e.message);
+      if (dirty) {
+        r.events = r.events.map((e) => (e.type === 'note' ? { ...e, message: scrubNote(e.message) } : e));
+        if (r.verdict) delete (r.verdict as { model?: string }).model;
+        writeFileSync(join(runsDir(), f), JSON.stringify(r));
+      }
       runs.set(r.id, r);
       counter = Math.max(counter, Number(r.id.replace(/\D/g, '')) || 0);
     } catch { /* skip a damaged file */ }
@@ -64,7 +71,7 @@ function save(r: Run): void {
 }
 
 function push(r: Run, e: BoxEvent): void {
-  const ev = { ...e, at: new Date().toISOString() };
+  const ev = { ...e, ...(e.type === 'note' ? { message: scrubNote(e.message) } : {}), at: new Date().toISOString() };
   if (e.type !== 'screenshot') r.events.push(ev);
   for (const fn of listeners.get(r.id) ?? []) fn(ev);
 }

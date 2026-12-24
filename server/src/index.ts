@@ -6,6 +6,7 @@ import { config } from './config.ts';
 import { loadKeys, publicKeyPem, verifyReceipt, type Receipt } from './receipt.ts';
 import { createRun, getRun, listRuns, loadRuns, looksLikeEmail, sampleInput, samplesList, subscribe, type Run } from './runs.ts';
 import { mailAddress, startMail } from './mail.ts';
+import { scrubNote } from './verdict.ts';
 import { cleanName, createTeam, loadTeams, publicTeam, teamByCode } from './teams.ts';
 import { sandboxStatus, sweep } from './sandbox.ts';
 
@@ -54,9 +55,9 @@ function publicRun(r: Run): Record<string, unknown> {
   const rep = r.box?.report ?? null;
   return {
     id: r.id, kind: r.kind, name: r.name, size: r.size, sha256: r.sha256, status: r.status, createdAt: r.createdAt, error: r.error,
-    facts: r.facts, verdict: r.verdict, receipt: r.receipt, email: r.email, parent: r.parent, children: r.children, via: r.via,
+    facts: r.facts, verdict: r.verdict ? { ...r.verdict, model: undefined } : undefined, receipt: r.receipt, email: r.email, parent: r.parent, children: r.children, via: r.via,
     box: r.box ? { container: r.box.container.slice(0, 12), limits: r.box.limits, startedAt: r.box.startedAt, destroyedAt: r.box.destroyedAt, destroyed: r.box.destroyed } : undefined,
-    events: r.events,
+    events: r.events.map((e) => (e.type === 'note' ? { ...e, message: scrubNote(e.message) } : e)),
     stdout: rep ? String(rep.stdout ?? '').slice(0, 4000) : undefined,
     duration: rep?.duration,
     screenshot: rep && typeof rep.screenshot === 'string' ? rep.screenshot : undefined,
@@ -189,7 +190,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     // Live events (server-sent). Past events replay first, then new ones stream until the run ends.
     res.writeHead(200, { ...SECURITY, 'content-type': 'text/event-stream', 'cache-control': 'no-store, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     const write = (e: unknown): void => { res.write(`data: ${JSON.stringify(e)}\n\n`); };
-    for (const e of r.events) write(e);
+    for (const e of r.events) write(e.type === 'note' ? { ...e, message: scrubNote(e.message) } : e);
     if (r.status === 'done' || r.status === 'error') { write({ type: 'end' }); res.end(); return; }
     const ping = setInterval(() => res.write(': ping\n\n'), 15000);
     const off = subscribe(r.id, (e) => {
