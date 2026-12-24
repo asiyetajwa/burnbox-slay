@@ -2,7 +2,7 @@
 
 **Before you open it, burn it.** Drop in a link, a file or an email you do not trust. Burn Box opens it inside a sealed box far from your computer, watches what it actually does, burns the box, and gives you a plain answer: **Safe**, **Suspicious** or **Do Not Open**, with a signed receipt anyone can check.
 
-- Live: **http://34.182.98.222** (no account needed)
+- Live: **https://34-182-98-222.sslip.io** (no account needed)
 - Film: [film/release/BurnBox.mp4](film/release/BurnBox.mp4) (2:14)
 - Built for SLAY HACKS 2026. MIT licence.
 
@@ -79,7 +79,7 @@ docker compose --profile images build && docker compose up -d --build
 node scripts/measure.mjs http://localhost:80 1
 ```
 
-On a fresh cloud VM: `# Run the setup script in the deploy folder of this repo, as root.`.
+On a fresh cloud VM, run the setup script in the `deploy` folder of this repo as root.
 
 ## Licence
 
