@@ -219,28 +219,58 @@ async function pickModel(key: string): Promise<string> {
   return chosenModel;
 }
 
+/** Vertex AI's own Gemini route takes a fixed API key; its OpenAI-style route takes only short-lived tokens. */
+const isVertex = (): boolean => /aiplatform\.googleapis\.com/.test(config.llm.baseUrl);
+
+type ModelReply = { text: string; model: string; tokens?: number };
+
+async function callOpenAiStyle(key: string, facts: unknown, signal: AbortSignal): Promise<ModelReply> {
+  const model = await pickModel(key);
+  const r = await fetch(`${config.llm.baseUrl}/chat/completions`, {
+    method: 'POST',
+    signal,
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, temperature: 0.2, max_tokens: 600, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify(facts) }] }),
+  });
+  if (!r.ok) throw new Error(`Inference returned ${String(r.status)}: ${(await r.text()).slice(0, 200)}`);
+  const j = (await r.json()) as ChatResponse;
+  return { text: j.choices?.[0]?.message?.content ?? '', model: j.model ?? model, tokens: j.usage?.total_tokens };
+}
+
+type GeminiResponse = { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: { totalTokenCount?: number }; modelVersion?: string };
+
+async function callVertex(key: string, facts: unknown, signal: AbortSignal): Promise<ModelReply> {
+  const model = config.llm.model;
+  if (!model) throw new Error('Inference needs MODEL_NAME for this route');
+  const r = await fetch(`${config.llm.baseUrl}/publishers/google/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    signal,
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: 'user', parts: [{ text: JSON.stringify(facts) }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: 'application/json' },
+    }),
+  });
+  if (!r.ok) throw new Error(`Inference returned ${String(r.status)}: ${(await r.text()).slice(0, 200)}`);
+  const j = (await r.json()) as GeminiResponse;
+  const text = (j.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');
+  return { text, model: j.modelVersion ?? model, tokens: j.usageMetadata?.totalTokenCount };
+}
+
 async function askModel(facts: unknown, floor: Level): Promise<{ level: Level; headline: string; summary: string; reasons: string[]; model: string; latencyMs: number; tokens?: number }> {
   const key = inferenceKey();
   if (!key) throw new Error('No inference key');
-  const model = await pickModel(key);
   const t0 = Date.now();
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), config.llm.timeoutMs);
   try {
-    const r = await fetch(`${config.llm.baseUrl}/chat/completions`, {
-      method: 'POST',
-      signal: ctl.signal,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, temperature: 0.2, max_tokens: 600, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify(facts) }] }),
-    });
-    if (!r.ok) throw new Error(`Inference returned ${String(r.status)}: ${(await r.text()).slice(0, 200)}`);
-    const j = (await r.json()) as ChatResponse;
-    const text = j.choices?.[0]?.message?.content ?? '';
-    const m = /\{[\s\S]*\}/.exec(text);
+    const reply = isVertex() ? await callVertex(key, facts, ctl.signal) : await callOpenAiStyle(key, facts, ctl.signal);
+    const m = /\{[\s\S]*\}/.exec(reply.text);
     if (!m) throw new Error('The model reply had no JSON');
     const o = JSON.parse(m[0]) as { verdict?: string; headline?: string; summary?: string; reasons?: string[] };
     const lv = (['safe', 'suspicious', 'malicious'] as const).find((x) => x === o.verdict) ?? floor;
-    return { level: lv, headline: String(o.headline ?? ''), summary: String(o.summary ?? ''), reasons: Array.isArray(o.reasons) ? o.reasons.map(String).slice(0, 6) : [], model: j.model ?? model, latencyMs: Date.now() - t0, tokens: j.usage?.total_tokens };
+    return { level: lv, headline: String(o.headline ?? ''), summary: String(o.summary ?? ''), reasons: Array.isArray(o.reasons) ? o.reasons.map(String).slice(0, 6) : [], model: reply.model, latencyMs: Date.now() - t0, tokens: reply.tokens };
   } finally {
     clearTimeout(timer);
   }
