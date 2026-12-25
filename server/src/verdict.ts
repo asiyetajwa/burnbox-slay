@@ -219,8 +219,8 @@ async function pickModel(key: string): Promise<string> {
   return chosenModel;
 }
 
-/** Vertex AI's own Gemini route takes a fixed API key; its OpenAI-style route takes only short-lived tokens. */
-const isVertex = (): boolean => /aiplatform\.googleapis\.com/.test(config.llm.baseUrl);
+/** What the last model call came to, in one plain word, for /api/health. Never the provider's own words. */
+export let modelStatus: 'unknown' | 'ok' | 'access' | 'billing' | 'quota' | 'model' | 'network' | 'error' = 'unknown';
 
 type ModelReply = { text: string; model: string; tokens?: number };
 
@@ -232,40 +232,96 @@ async function callOpenAiStyle(key: string, facts: unknown, signal: AbortSignal)
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify({ model, temperature: 0.2, max_tokens: 600, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify(facts) }] }),
   });
-  if (!r.ok) throw new Error(`Inference returned ${String(r.status)}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw new InferenceError(r.status, (await r.text()).slice(0, 300));
   const j = (await r.json()) as ChatResponse;
   return { text: j.choices?.[0]?.message?.content ?? '', model: j.model ?? model, tokens: j.usage?.total_tokens };
 }
 
+class InferenceError extends Error {
+  status: number;
+  constructor(status: number, body: string) { super(`Inference returned ${String(status)}: ${body}`); this.status = status; }
+}
+
+function classify(e: unknown): typeof modelStatus {
+  if (e instanceof InferenceError) {
+    if (e.status === 401 || e.status === 403) return /billing|disabled|suspend/i.test(e.message) ? 'billing' : 'access';
+    if (e.status === 402) return 'billing';
+    if (e.status === 429) return 'quota';
+    if (e.status === 404) return 'model';
+    return 'error';
+  }
+  return /fetch failed|ENOTFOUND|ECONN|abort|metadata/i.test(String((e as Error).message)) ? 'network' : 'error';
+}
+
+// The host's own access token, from the instance metadata server, reused until a minute before it expires.
+let token: { value: string; until: number } | null = null;
+async function hostToken(): Promise<string> {
+  if (token && Date.now() < token.until) return token.value;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 3000);
+  try {
+    const r = await fetch(config.llm.vertex.metadataUrl, { headers: { 'Metadata-Flavor': 'Google' }, signal: ctl.signal });
+    if (!r.ok) throw new Error(`metadata token returned ${String(r.status)}`);
+    const j = (await r.json()) as { access_token: string; expires_in: number };
+    token = { value: j.access_token, until: Date.now() + Math.max(0, j.expires_in - 60) * 1000 };
+    return token.value;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 type GeminiResponse = { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: { totalTokenCount?: number }; modelVersion?: string };
 
-async function callVertex(key: string, facts: unknown, signal: AbortSignal): Promise<ModelReply> {
-  const model = config.llm.model;
-  if (!model) throw new Error('Inference needs MODEL_NAME for this route');
-  const r = await fetch(`${config.llm.baseUrl}/publishers/google/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST',
-    signal,
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [{ role: 'user', parts: [{ text: JSON.stringify(facts) }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: 'application/json' },
-    }),
-  });
-  if (!r.ok) throw new Error(`Inference returned ${String(r.status)}: ${(await r.text()).slice(0, 200)}`);
-  const j = (await r.json()) as GeminiResponse;
-  const text = (j.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');
-  return { text, model: j.modelVersion ?? model, tokens: j.usageMetadata?.totalTokenCount };
+function vertexUrl(model: string): string {
+  const { project, location } = config.llm.vertex;
+  const host = location === 'global' ? 'aiplatform.googleapis.com' : `${location}-aiplatform.googleapis.com`;
+  return `https://${host}/v1/projects/${project}/locations/${location}/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
+}
+
+let servedModel = 0; // index into config.llm.vertex.models of the first one that answered
+async function callVertex(facts: unknown, signal: AbortSignal): Promise<ModelReply> {
+  const bearer = await hostToken();
+  const models = config.llm.vertex.models;
+  let last: unknown = new Error('Inference has no model configured');
+  for (let i = servedModel; i < models.length; i++) {
+    const r = await fetch(vertexUrl(models[i]), {
+      method: 'POST',
+      signal,
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${bearer}` },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify(facts) }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: 'application/json' },
+      }),
+    });
+    if (r.status === 404) { last = new InferenceError(404, (await r.text()).slice(0, 300)); continue; } // not served here: try the next
+    if (!r.ok) throw new InferenceError(r.status, (await r.text()).slice(0, 300));
+    servedModel = i;
+    const j = (await r.json()) as GeminiResponse;
+    const text = (j.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');
+    return { text, model: j.modelVersion ?? models[i], tokens: j.usageMetadata?.totalTokenCount };
+  }
+  throw last;
 }
 
 async function askModel(facts: unknown, floor: Level): Promise<{ level: Level; headline: string; summary: string; reasons: string[]; model: string; latencyMs: number; tokens?: number }> {
-  const key = inferenceKey();
-  if (!key) throw new Error('No inference key');
   const t0 = Date.now();
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), config.llm.timeoutMs);
   try {
-    const reply = isVertex() ? await callVertex(key, facts, ctl.signal) : await callOpenAiStyle(key, facts, ctl.signal);
+    let reply: ModelReply;
+    try {
+      if (config.llm.route === 'vertex') reply = await callVertex(facts, ctl.signal);
+      else {
+        const key = inferenceKey();
+        if (!key) throw new Error('No inference key');
+        reply = await callOpenAiStyle(key, facts, ctl.signal);
+      }
+    } catch (e) {
+      modelStatus = classify(e);
+      throw e;
+    }
+    modelStatus = 'ok';
     const m = /\{[\s\S]*\}/.exec(reply.text);
     if (!m) throw new Error('The model reply had no JSON');
     const o = JSON.parse(m[0]) as { verdict?: string; headline?: string; summary?: string; reasons?: string[] };

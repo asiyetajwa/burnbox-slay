@@ -6,7 +6,7 @@ import { config } from './config.ts';
 import { loadKeys, publicKeyPem, verifyReceipt, type Receipt } from './receipt.ts';
 import { createRun, getRun, listRuns, loadRuns, looksLikeEmail, sampleInput, samplesList, subscribe, type Run } from './runs.ts';
 import { mailAddress, startMail } from './mail.ts';
-import { scrubNote } from './verdict.ts';
+import { modelStatus, scrubNote } from './verdict.ts';
 import { cleanName, createTeam, loadTeams, publicTeam, teamByCode } from './teams.ts';
 import { sandboxStatus, sweep } from './sandbox.ts';
 
@@ -99,7 +99,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
   const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
 
   if (path === '/api/health') {
-    send(res, 200, { ok: true, sandbox: await sandboxStatus(), inference: config.llm.stub ? 'stub' : 'live', forwardTo: mailAddress() });
+    send(res, 200, { ok: true, sandbox: await sandboxStatus(), inference: config.llm.stub ? 'stub' : 'live', model: modelStatus, forwardTo: mailAddress() });
     return;
   }
   // The https front (Caddy, deploy/Caddyfile) asks here before it fetches a certificate for a name it was asked to serve.

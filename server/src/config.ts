@@ -29,7 +29,16 @@ export const config = {
 
   // Inference through any OpenAI-compatible base URL. STUB_LLM=1 writes verdicts from the rules alone, without a model.
   llm: {
-    stub: env.STUB_LLM === '1' || !env.MODEL_API_KEY,
+    // The demo host calls Vertex AI with its own service account (no key to store). INFERENCE_ROUTE=key uses the
+    // OpenAI-compatible base URL and MODEL_API_KEY instead; STUB_LLM=1 writes every verdict from the rules alone.
+    route: env.INFERENCE_ROUTE === 'key' ? ('key' as const) : ('vertex' as const),
+    stub: env.STUB_LLM === '1' || (env.INFERENCE_ROUTE === 'key' && !env.MODEL_API_KEY),
+    vertex: {
+      project: env.VERTEX_PROJECT ?? 'onecircleplus',
+      location: env.VERTEX_LOCATION ?? 'global',
+      models: (env.VERTEX_MODELS ?? 'gemini-3.5-flash-lite,gemini-3.7-flash').split(',').map((m) => m.trim()).filter(Boolean),
+      metadataUrl: env.METADATA_TOKEN_URL ?? 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token',
+    },
     baseUrl: (env.MODEL_BASE_URL ?? '').replace(/\/+$/, ''), // no trailing slash: paths are appended
     model: env.MODEL_NAME ?? '',
     timeoutMs: num(env.LLM_TIMEOUT_MS, 45000),
